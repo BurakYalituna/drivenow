@@ -1,0 +1,11 @@
+# dependencies
+node_modules/
+# secrets: never commit the real .env (only .env.example)
+.env
+# build output (Render builds it again)
+client/dist/
+# logs
+logs/
+setup-logs/
+*.log
+.DS_Store
