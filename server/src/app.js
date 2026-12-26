@@ -11,6 +11,10 @@ const logger = require('./utils/logger');
 
 const app = express();
 
+// Behind a hosting proxy (Render) the real client IP is in X-Forwarded-For;
+// the rate limiter needs this to count requests per user correctly.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
+
 app.use(helmet());                                  // secure HTTP headers
 app.use(cors({ origin: clientOrigin }));            // only our front end may call the API
 app.use(express.json({ limit: '20kb' }));           // reject oversized bodies

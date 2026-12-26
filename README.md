@@ -4,7 +4,7 @@ Software Engineering term project (Sivas University), individual project by Bura
 
 DriveNow lets customers search for available rental cars, book and pay online (simulated payment), cancel and review their rentals. Administrators manage the fleet, branches, categories, check-out / check-in, maintenance and see a dashboard.
 
-**Stack:** React 18 (Vite) · Node.js + Express 5 · PostgreSQL · JWT + bcrypt · Zod
+**Stack:** React 18 (Vite, React Router 7) · Node.js + Express 5 · PostgreSQL · JWT + bcrypt · Zod 4
 
 ---
 
@@ -84,7 +84,22 @@ client/
 | FR-21 dashboard | `adminService.dashboard`, `Dashboard.jsx` |
 | FR-22 reservation search | `adminService.searchReservations` |
 
-## 6. Security, safety and privacy
+## 6. Tests and CI
+
+```bash
+cd server
+npm test                      # unit tests (pricing rules)
+# integration tests: use a SEPARATE test database, it is wiped first
+TEST_DATABASE_URL=postgresql://postgres:PASSWORD@127.0.0.1:5432/drivenow_test npm run test:integration
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`: `npm audit`, unit tests, 14 integration tests against a PostgreSQL service container (SQL injection, XSS, RBAC, double booking, rate limiting, account deletion …) and the production build of the client.
+
+## 7. Deployment
+
+One Render web service serves both the API and the built React app; the database is on Neon. See `DEPLOY.md` and `render.yaml`.
+
+## 8. Security, safety and privacy
 
 - **Input validation:** Zod schema on every endpoint (types, lengths, formats) → `400 Bad Request`.
 - **XSS:** all incoming strings are stripped of HTML (`sanitize-html`); React escapes output.

@@ -1,0 +1,24 @@
+# Render Blueprint: one web service serves both the REST API and the built
+# React app on the same address. The database is hosted on Neon.
+services:
+  - type: web
+    name: drivenow
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cd server && npm ci && cd ../client && npm ci && npm run build
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false        # paste the Neon connection string in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOGIN_RATE_LIMIT
+        value: "10"
+      - key: BCRYPT_COST
+        value: "12"

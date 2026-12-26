@@ -11,18 +11,25 @@ const { today, addDays } = require('../src/utils/dates');
 const url = process.env.DATABASE_URL;
 if (!url) { console.error('DATABASE_URL is missing. Copy .env.example to .env first.'); process.exit(1); }
 
+// Creates the database only if it does not exist yet. Hosted databases
+// (e.g. Neon) already exist, so for them this just connects and returns.
 async function ensureDatabase() {
+  const probe = new Client({ connectionString: url });
+  try {
+    await probe.connect();
+    await probe.end();
+    return;
+  } catch (err) {
+    if (err.code !== '3D000') throw err; // 3D000 = database does not exist
+  }
   const target = new URL(url);
   const dbName = target.pathname.slice(1);
   const admin = new URL(url);
   admin.pathname = '/postgres';
   const c = new Client({ connectionString: admin.toString() });
   await c.connect();
-  const { rowCount } = await c.query('SELECT 1 FROM pg_database WHERE datname = $1', [dbName]);
-  if (!rowCount) {
-    await c.query(`CREATE DATABASE "${dbName.replace(/"/g, '')}"`);
-    console.log(`Database "${dbName}" created.`);
-  }
+  await c.query(`CREATE DATABASE "${dbName.replace(/"/g, '')}"`);
+  console.log(`Database "${dbName}" created.`);
   await c.end();
 }
 
