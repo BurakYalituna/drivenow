@@ -11,7 +11,8 @@ const logger = require('../utils/logger');
 const pool = new Pool({
   connectionString: databaseUrl,
   max: 10,
-  connectionTimeoutMillis: 5000, // give up after 5 s instead of hanging
+  connectionTimeoutMillis: 5000, // give up connecting after 5 s instead of hanging
+  query_timeout: 10000,          // no single query may hang longer than 10 s
   idleTimeoutMillis: 30000,
 });
 

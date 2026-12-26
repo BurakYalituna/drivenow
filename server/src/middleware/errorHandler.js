@@ -39,7 +39,8 @@ module.exports = function errorHandler(err, req, res, next) {
   }
 
   if (isDatabaseDown(err)) {
-    logger.error(`ERROR: DB connection refused - ${req.method} ${req.originalUrl} failed (no changes were saved)`, err);
+    const what = req.method === 'GET' ? 'request failed' : 'transaction rolled back, no changes saved';
+    logger.error(`ERROR: DB connection refused - ${what} (${req.method} ${req.originalUrl.split('?')[0]})`, err);
     return res.status(503).json({
       error: 'Action could not be completed due to a temporary service interruption. No changes were saved. Please try again shortly.',
     });

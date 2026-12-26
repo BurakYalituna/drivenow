@@ -5,22 +5,9 @@ const { z } = require('zod');
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Dates must be in YYYY-MM-DD format.');
 const id = z.coerce.number().int().positive();
 const text = (min, max, label) =>
-  z.string({ required_error: `${label} is required.` })
+  z.string({ error: `${label} is required.` })
     .min(min, `${label} must be at least ${min} characters.`)
     .max(max, `${label} must be at most ${max} characters.`);
-
-// Luhn check: the standard checksum used by real card numbers
-function luhn(num) {
-  let sum = 0;
-  let double = false;
-  for (let i = num.length - 1; i >= 0; i--) {
-    let d = Number(num[i]);
-    if (double) { d *= 2; if (d > 9) d -= 9; }
-    sum += d;
-    double = !double;
-  }
-  return sum % 10 === 0;
-}
 
 const payment = z.object({
   cardHolder: text(3, 100, 'Card holder name'),
