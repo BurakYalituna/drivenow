@@ -36,7 +36,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <footer className="footer">DriveNow · Software Engineering Term Project · Sivas University</footer>
+      <footer className="footer">DriveNow · Software Engineering Term Project · Sivas Bilim ve Teknoloji Üniversitesi</footer>
     </>
   );
 }

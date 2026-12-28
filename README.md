@@ -1,6 +1,6 @@
 # DriveNow – Web-Based Car Rental System
 
-Software Engineering term project (Sivas University), individual project by Burak Yalıtuna (230201072).
+Software Engineering term project (Sivas Bilim ve Teknoloji Üniversitesi), individual project by Burak Yalıtuna (230201072).
 
 DriveNow lets customers search for available rental cars, book and pay online (simulated payment), cancel and review their rentals. Administrators manage the fleet, branches, categories, check-out / check-in, maintenance and see a dashboard.
 
@@ -97,7 +97,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`: `npm a
 
 ## 7. Deployment
 
-One Render web service serves both the API and the built React app; the database is on Neon. See `DEPLOY.md` and `render.yaml`.
+One Render web service serves both the API and the built React app; the database is Render PostgreSQL. Live: https://drivenow-ydm8.onrender.com
 
 ## 8. Security, safety and privacy
 
