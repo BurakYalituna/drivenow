@@ -1,5 +1,5 @@
 # Render Blueprint: one web service serves both the REST API and the built
-# React app on the same address. The database is hosted on Neon.
+# React app on the same address. The database is Render PostgreSQL.
 services:
   - type: web
     name: drivenow
@@ -13,7 +13,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        sync: false        # paste the Neon connection string in the Render dashboard
+        sync: false        # paste the Internal Database URL in the Render dashboard
       - key: JWT_SECRET
         generateValue: true
       - key: TRUST_PROXY

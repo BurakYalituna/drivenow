@@ -12,7 +12,7 @@ const url = process.env.DATABASE_URL;
 if (!url) { console.error('DATABASE_URL is missing. Copy .env.example to .env first.'); process.exit(1); }
 
 // Creates the database only if it does not exist yet. Hosted databases
-// (e.g. Neon) already exist, so for them this just connects and returns.
+// (e.g. Render PostgreSQL) already exist, so for them this just connects and returns.
 async function ensureDatabase() {
   const probe = new Client({ connectionString: url });
   try {

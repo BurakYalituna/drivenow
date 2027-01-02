@@ -1,57 +1,59 @@
-# DriveNow – Canlıya Alma (Neon + Render)
+# DriveNow - Deployment (Render)
 
-Sonuç: `https://drivenow-xxxx.onrender.com` gibi herkese açık bir adres. Tek bir Render servisi hem REST API'yi hem React uygulamasını verir; veritabanı Neon'da (yönetilen PostgreSQL).
+Live application: https://drivenow-ydm8.onrender.com
 
-> Ön koşul: Proje GitHub'da olmalı (`git push` yapılmış). Render, kodu GitHub'dan çeker.
+One Render web service runs the REST API and also serves the built React app, so everything is on one HTTPS address. The database is a managed PostgreSQL instance on the same platform.
 
----
+## 1. Create the database
 
-## 1. Neon – online PostgreSQL (≈5 dk)
+1. Render dashboard -> **New** -> **Postgres** -> name `drivenow-db`, plan **Free**.
+2. When the status is *Available*, open **Connect**. There are two addresses:
+   - **Internal Database URL**: used by the web service.
+   - **External Database URL**: used from your own computer.
 
-1. https://neon.tech → **Sign up** → **Continue with GitHub**.
-2. **Create project**:
-   - Project name: `drivenow`
-   - Postgres version: 16 veya 17
-   - Region: **AWS Europe Central 1 (Frankfurt)**
-3. Proje açılınca **Connect** butonu → **Connection string**'i kopyala.
-   - "Connection pooling" seçeneği varsa **kapalı** olsun (direct connection).
-   - Şuna benzer: `postgresql://neondb_owner:XXXX@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`
-4. Bu adresi bir yere not et (şifre içerir – **kimseyle paylaşma, GitHub'a koyma**).
+Both contain the password. Never commit them or share them.
 
-## 2. Neon veritabanına tabloları + demo verileri yükle (≈1 dk)
+## 2. Create the tables and demo data
 
-VS Code terminalinde (PowerShell), `server` klasöründe:
+In PowerShell, inside the `server` folder:
 
 ```powershell
-$env:DATABASE_URL="BURAYA_NEON_ADRESINI_YAPISTIR"
+$env:DATABASE_URL="EXTERNAL_DATABASE_URL?sslmode=require"
 npm run db:setup
 Remove-Item Env:DATABASE_URL
 ```
 
-`Tables created.` ve `Demo data inserted.` yazmalı. Son satır, terminali tekrar lokal veritabanına döndürür.
+Warning: `db:setup` deletes and recreates all DriveNow tables.
 
-## 3. Render – uygulamayı yayınla (≈10 dk, çoğu bekleme)
+## 3. Create the web service
 
-1. https://render.com → **Get Started** → **GitHub ile giriş**.
-2. **New +** → **Blueprint** → `drivenow` reposunu seç (görünmüyorsa *Configure GitHub* ile repoya izin ver).
-3. Render, projedeki `render.yaml` dosyasını okur. **DATABASE_URL** değerini sorar → Neon adresini yapıştır.
-   - `JWT_SECRET` otomatik rastgele üretilir, sen bir şey yazmazsın.
-4. **Apply** → build başlar (3–6 dk). Loglarda `DriveNow API running` görünce hazırdır.
-5. Servisin sayfasındaki `https://drivenow-....onrender.com` adresini aç → giriş yap: `admin@drivenow.com / Admin1234`.
+**New** -> **Web Service** -> select the GitHub repository:
 
-**Blueprint ücretli plan isterse** (yedek yol): **New +** → **Web Service** → repoyu seç ve şunları gir:
-
-| Alan | Değer |
+| Field | Value |
 |---|---|
 | Runtime | Node |
 | Build Command | `cd server && npm ci && cd ../client && npm ci && npm run build` |
 | Start Command | `cd server && npm start` |
 | Instance Type | Free |
-| Environment Variables | `DATABASE_URL` = Neon adresi · `JWT_SECRET` = uzun rastgele bir yazı · `TRUST_PROXY` = `1` · `NODE_VERSION` = `22` |
 
-## 4. Bilmen gerekenler
+Environment variables:
 
-- **Otomatik deploy:** `main` branch'e her `git push` yaptığında Render yeni sürümü kendisi yayınlar (Continuous Deployment).
-- **Uyku modu:** Ücretsiz planda 15 dk trafik olmazsa servis uyur, ilk istek ~30–50 sn sürer. Sunumdan önce siteyi bir kez açıp uyandır.
-- **Secret'lar:** Neon şifresi ve JWT secret sadece Render'ın *Environment* ayarlarında; kodda ve GitHub'da yok.
-- **Safety demosu** (veritabanını durdurmak) Neon'da yapılamaz → videodaki o bölüm lokal kurulumda çekilir.
+| Key | Value |
+|---|---|
+| `DATABASE_URL` | Internal Database URL |
+| `JWT_SECRET` | a long random string |
+| `TRUST_PROXY` | `1` |
+| `NODE_VERSION` | `22` |
+
+`render.yaml` describes the same web service as a Render Blueprint.
+
+## 4. Publish a new version
+
+1. Push to `main` and wait until GitHub Actions is green.
+2. Render dashboard -> the web service -> **Manual Deploy** -> **Deploy latest commit**.
+
+## 5. Notes
+
+- The free service sleeps when it has no traffic, so the first request can take about a minute.
+- The free database is temporary. Take a backup or move to another plan before it expires.
+- Secrets are only in the environment settings of Render, not in the code or on GitHub.

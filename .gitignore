@@ -9,3 +9,6 @@ logs/
 setup-logs/
 *.log
 .DS_Store
+# personal presentation notes
+SUNUM_REHBERI.md
+VIDEO_SCRIPT.md
